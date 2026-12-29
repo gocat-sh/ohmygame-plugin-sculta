@@ -1,0 +1,11 @@
+# coopered oak, softly swollen staves
+def ring(r,h,z) = cyl(r,h,segs=12,z0=z) | mat("Gunmetal",color=(0.055,0.11,0.145),metallic=0.59)
+body=revolve([(0,0),(0.335,0),(0.385,0.18),(0.418,0.47),(0.385,0.76),(0.335,0.94),(0,0.94)],segs=12) | mat("Oak",color=(0.49,0.157,0.044))
+top=ring(0.37,0.065,0.886)
+bottom=ring(0.37,0.065,0)
+belt=ring(0.413,0.074,0.225)
+belt2=ring(0.413,0.074,0.659)
+lid=cyl(0.325,0.02,segs=12,z0=0.945) | mat("Fresh cut",color=(0.78,0.37,0.092))
+stopper=cyl(0.071,0.036,segs=8,at=(0.15,0,0.973)) | mat("Cork",color=(0.32,0.066,0.015))
+bolt=icosphere(0.025,subdiv=0) | move(0,-0.412,0.262) | mat("Rivets",color=(1,0.54,0.13),metallic=0.4)
+inst(bolt,name="stud",at=[(0.412*sin(i*pi/3),0.412-0.412*cos(i*pi/3),0.434*j) for i in range(6) for j in range(2) if i+j>0])

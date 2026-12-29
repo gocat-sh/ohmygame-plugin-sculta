@@ -1,0 +1,6 @@
+def stone(w,h,z) = box(w,0.48,h,z0=z) | bevel(all,0.033)
+base=stone(2,0.2,0) | color(0.15,0.23,0.22)
+block=stone(0.97,0.37,0.2) | move(-0.5,0,0) | color(0.58,0.47,0.32)
+inst(block,name="stone",at=[(1,0,0)])
+cross=stone(1.97,0.29,0.57) | color(0.84,0.69,0.47)
+moss=box(2,0.56,0.13,z0=0.86) | bevel(all,0.038) | color(0.23,0.52,0.146)

@@ -1,0 +1,2 @@
+gem=revolve([(0,0),(0.25,0.24),(0.25,0.54),(0,0.85)],segs=5) | mat("Lagoon",color=(0.018,0.72,0.73),emissive=(0.02,0.38,0.37),roughness=0.19)
+ring=cyl(0.269,0.048,segs=5,z0=0.28) | mat("Gold",color=(1,0.58,0.092),metallic=0.5)

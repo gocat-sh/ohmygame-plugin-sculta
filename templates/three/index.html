@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Tide Ruins · Sculta + Three.js</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #cdeae3; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #16332f; user-select: none; -webkit-user-select: none; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    .hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+    .topbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .card { pointer-events: auto; background: rgba(249, 253, 251, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(16, 78, 69, 0.16); border-radius: 14px; box-shadow: 0 8px 24px rgba(10, 42, 38, 0.12); }
+    .status { padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+    .gem-badge { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; color: #0a6e60; }
+    .gem-dot { width: 12px; height: 12px; background: linear-gradient(135deg, #25e0c7, #0b9687); transform: rotate(45deg); border-radius: 2px; box-shadow: 0 0 10px rgba(24, 212, 187, 0.6); }
+    .goal { font-size: 13px; color: #365752; border-left: 1px solid rgba(16, 78, 69, 0.16); padding-left: 12px; }
+    .goal.ready { color: #9c5206; font-weight: 600; }
+    .tools { display: flex; gap: 8px; }
+    .icon-btn { pointer-events: auto; border: 1px solid rgba(16, 78, 69, 0.16); background: rgba(249, 253, 251, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #16332f; height: 38px; padding: 0 12px; border-radius: 12px; font: 600 12px/1 inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(10, 42, 38, 0.1); transition: transform 0.12s, background 0.12s; }
+    .icon-btn:hover { background: #ffffff; transform: translateY(-1px); }
+    .icon-btn:active { transform: translateY(0); }
+    .bottom { display: flex; justify-content: center; }
+    .hint { padding: 8px 14px; font-size: 12px; color: #365752; transition: opacity 0.5s ease; }
+    .hint.fade { opacity: 0.45; }
+    .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(11, 35, 34, 0.28); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+    .win-card { width: min(360px, 100%); padding: 24px 24px 20px; text-align: center; }
+    .win-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #0b8a77; margin-bottom: 6px; }
+    .win-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; color: #102a27; }
+    .win-desc { font-size: 13px; line-height: 1.5; color: #3f605b; margin-bottom: 18px; }
+    .win-meta { display: flex; justify-content: center; gap: 18px; margin-bottom: 18px; font-size: 13px; font-variant-numeric: tabular-nums; color: #16332f; }
+    .win-meta strong { display: block; font-size: 18px; color: #0a6e60; }
+    .primary-btn { border: 0; background: linear-gradient(135deg, #0d9488, #08755e); color: #ffffff; height: 42px; padding: 0 22px; border-radius: 12px; font: 600 14px/1 inherit; cursor: pointer; box-shadow: 0 8px 20px rgba(8, 117, 94, 0.32); transition: transform 0.12s, filter 0.12s; }
+    .primary-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #cdeae3; font-size: 14px; font-weight: 600; color: #16443d; transition: opacity 0.3s ease; }
+    .loading.done { opacity: 0; pointer-events: none; }
+    @media (max-width: 560px) {
+      .status { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .goal { border-left: 0; padding-left: 0; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div class="hud">
+    <div class="topbar">
+      <div class="card status">
+        <span class="gem-badge"><span class="gem-dot"></span><span id="counter">0 / 5</span></span>
+        <span class="goal" id="goal">Collect all 5 crystals</span>
+      </div>
+      <div class="tools">
+        <button class="icon-btn" id="mute" type="button">Sound On</button>
+        <button class="icon-btn" id="reset" type="button">Reset</button>
+      </div>
+    </div>
+    <div class="bottom">
+      <div class="card hint" id="hint">WASD / Arrows or hold on screen to move</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="card win-card">
+      <div class="win-kicker" id="winKicker">Tide Ruins Cleared</div>
+      <h1 class="win-title" id="winTitle">Chest Unlocked!</h1>
+      <p class="win-desc" id="winDesc">All models in this scene are editable Sculta sources in models/.</p>
+      <div class="win-meta">
+        <div><strong id="winGems">5 / 5</strong><span id="winGemsLabel">Crystals</span></div>
+        <div><strong id="winTime">0.0s</strong><span id="winTimeLabel">Time</span></div>
+      </div>
+      <button class="primary-btn" id="again" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <div class="loading" id="loading">Loading Sculta models…</div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
