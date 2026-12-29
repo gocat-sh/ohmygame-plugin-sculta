@@ -1,0 +1,84 @@
+{
+  "name": "ohmygame-plugin-sculta",
+  "version": "0.1.0",
+  "displayName": {
+    "en": "Sculta",
+    "zh-CN": "Sculta"
+  },
+  "description": {
+    "en": "Lightweight AI 3D modeling with a local engine. Turn chat prompts into low-poly game assets using compact scripts that can save code tokens compared with Blender Python. Preview in 3D, check triangle counts, and import GLB with editable source.",
+    "zh-CN": "轻量级本地 AI 3D 建模。聊天描述需求，Sculta 在本机快速生成低模游戏资产。相比让 AI 编写 Blender Python，简短的 Sculta 脚本更省代码 Token。支持实时 3D 预览、面数检查和一键导入 GLB，保留可编辑源稿。"
+  },
+  "about": {
+    "en": "Describe a prop, building, or scene in OhMyGame chat, and the AI writes an editable Sculta script. Modeling, rendering, and GLB export run on your computer, with a built-in engine that works offline.\n\nOrbit the model in the workbench, switch between shaded, wireframe, and four-view previews, and check dimensions, triangle counts, and geometry.\n\nWhen you’re happy with the preview, import the GLB and its .sculta source together. Update the asset at the same path or restore an earlier revision. A playable Three.js starter game is included.",
+    "zh-CN": "在 OhMyGame 聊天里描述想做的道具、建筑或场景，AI 会把需求写成可编辑的 Sculta 脚本。建模、渲染和 GLB 导出都在本机完成，内置引擎支持离线运行。\n\n在工作台旋转预览模型，切换材质、线框或四视图，查看尺寸、三角面数和几何检查结果。\n\n确认效果后，将 GLB 和 .sculta 源稿一起导入游戏。后续可沿用原路径更新资产，也可恢复历史版本。插件附带可试玩的 Three.js 模板。"
+  },
+  "homepage": "https://github.com/wrong-nebula/sculta",
+  "icon": "assets/icon.svg",
+  "categories": [
+    "3d"
+  ],
+  "programs": {
+    "sculta": {
+      "find": [
+        "sculta",
+        "~/.local/bin/sculta",
+        "~/.cargo/bin/sculta",
+        "/opt/homebrew/bin/sculta",
+        "/usr/local/bin/sculta",
+        "sculta.exe"
+      ],
+      "about": {
+        "en": "Optional native Sculta 0.6.x. Bundled WASM is used otherwise.",
+        "zh-CN": "可选的原生 Sculta 0.6.x，未安装时使用内置 WASM。"
+      }
+    },
+    "sculta-mcp": {
+      "find": [
+        "sculta-mcp",
+        "~/.local/bin/sculta-mcp",
+        "~/.cargo/bin/sculta-mcp",
+        "/opt/homebrew/bin/sculta-mcp",
+        "/usr/local/bin/sculta-mcp",
+        "sculta-mcp.exe"
+      ],
+      "about": {
+        "en": "Optional Sculta MCP server for modeling references.",
+        "zh-CN": "可选的 Sculta MCP 建模参考服务。"
+      }
+    },
+    "node": {
+      "find": [
+        "@node"
+      ],
+      "about": {
+        "en": "Runs the bundled offline Sculta CLI and MCP server.",
+        "zh-CN": "运行内置离线 Sculta CLI 与 MCP 服务。"
+      }
+    }
+  },
+  "entries": "./entries.mjs",
+  "skills": "./skills",
+  "templates": "./templates",
+  "pages": [
+    {
+      "id": "panel",
+      "place": "project",
+      "title": {
+        "en": "Sculta",
+        "zh-CN": "Sculta"
+      },
+      "file": "pages/panel.html"
+    }
+  ],
+  "try": [
+    {
+      "en": "Model a low-poly treasure chest for my 3D game with Sculta under 2,000 triangles.",
+      "zh-CN": "用 Sculta 做一款 3D 游戏用的金属包边漆木宝箱，控制在 2000 个三角面以内。"
+    },
+    {
+      "en": "Render a four-view turnaround of my 3D model and check its triangle count.",
+      "zh-CN": "用 Sculta 渲染我的 3D 模型四视图并检查三角面数。"
+    }
+  ]
+}
