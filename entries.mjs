@@ -1,5 +1,5 @@
 import {runtime, spec, build, mcp} from './lib/runtime.mjs';
-import {applyVersion,generate,listAll,examples,relative,getVersion} from './lib/assets.mjs';
+import {applyVersion,generate,listAll,examples,projectInput,getVersion} from './lib/assets.mjs';
 import {inspect} from './lib/inspect.mjs';
 import {createHash} from 'node:crypto';
 
@@ -28,7 +28,8 @@ export default [
   entry('export','Rebuild a project .sculta as a new candidate. Review then import with update to replace the pair.',schema({file,name,budget},['file']),create,{risk:'write',positional:['file'],examples:[{input:{file:'models/chest.sculta'}}]}),
   entry('render','Render a complete project .sculta in a chosen view.',schema({file,view:{type:'string',enum:['quad','iso','front','back','left','right','top']}},['file']),
     async({file,view='quad'},host)=>{
-      if(!relative(file).endsWith('.sculta'))throw Error('Expected .sculta');
+      file=projectInput(file);
+      if(!file.endsWith('.sculta'))throw Error('Expected .sculta');
       const {png}=await build(host,Buffer.from(await host.read(file)).toString(),{view});
       const preview=await host.save('renders/'+Date.now()+'-'+view+'.png',png);
       return result({preview},preview);
@@ -36,8 +37,9 @@ export default [
   entry('inspect','Inspect a project GLB by file or a generated name and revision. Returns triangle count, materials and dimensions in meters.',schema({file,name,revision}),
     async(input,host)=>{
       if(input.file){
-        if(!relative(input.file).toLowerCase().endsWith('.glb'))throw Error('Expected GLB');
-        const stats=inspect(await host.read(input.file),{lenient:true});
+        const file=projectInput(input.file);
+        if(!file.toLowerCase().endsWith('.glb'))throw Error('Expected GLB');
+        const stats=inspect(await host.read(file),{lenient:true});
         return result(stats,JSON.stringify(stats));
       }
       const {stats,meta}=await getVersion(host,input);

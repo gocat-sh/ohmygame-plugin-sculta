@@ -1,16 +1,49 @@
 import * as T from '../templates/three/vendor/three.js';
 
-export function createViewer(container) {
-  const canvas=document.createElement('canvas');
+export function guardOrbitPointers(canvas) {
+  // OrbitControls stores positions only for touches. Mixing a mouse/pen drag
+  // with a second pointer makes its pinch and cancel handlers read a missing position.
+  const active=new Set();
+  let device;
+  canvas.addEventListener('pointerdown',event=>{
+    if(active.size && (device!=='touch' || event.pointerType!=='touch')){
+      event.stopImmediatePropagation();
+      return;
+    }
+    device=event.pointerType;
+    active.add(event.pointerId);
+  });
+  for(const type of ['pointermove','pointerup','pointercancel']){
+    canvas.addEventListener(type,event=>{
+      if(!active.size && type==='pointermove')return;
+      if(!active.has(event.pointerId))event.stopImmediatePropagation();
+      else if(type!=='pointermove')active.delete(event.pointerId);
+    });
+  }
+  function cancel(pointerId){
+    if(active.has(pointerId)){
+      canvas.dispatchEvent(new PointerEvent('pointercancel',{pointerId,pointerType:device}));
+    }
+  }
+  canvas.addEventListener('lostpointercapture',event=>cancel(event.pointerId));
+  window.addEventListener('blur',()=>active.forEach(cancel));
   // OrbitControls can receive a pointer that WebKit has already cancelled.
   // Let its handlers finish so they can still clean up their drag state.
   for(const method of ['setPointerCapture','releasePointerCapture']){
     const original=canvas[method].bind(canvas);
     canvas[method]=pointerId=>{
       try{original(pointerId);}
-      catch(error){if(error.name!=='NotFoundError')throw error;}
+      catch(error){
+        if(error.name!=='NotFoundError')throw error;
+        if(method==='setPointerCapture')queueMicrotask(()=>cancel(pointerId));
+      }
     };
   }
+}
+
+export function createViewer(container) {
+  const canvas=document.createElement('canvas');
+  guardOrbitPointers(canvas);
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:true});
   if(!gl)throw Error('WebGL 2');
   const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true,preserveDrawingBuffer:true});
